@@ -151,7 +151,7 @@ export default function App() {
     setAuthLoading(true);
     try {
       // Try employee login first, then fall back to owner login
-      const res = await fetch(`${API_BASE}/auth/login-employee`, {
+      const res = await fetch(`${BILLING_BASE}/auth/login-employee`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: emailInput, password: passwordInput })
