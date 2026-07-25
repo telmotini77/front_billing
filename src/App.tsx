@@ -266,11 +266,17 @@ export default function App() {
 
       const payload = {
         clientName,
+        clientRuc,
+        clientEmail,
         amount: Number(totalAmount.toFixed(2)),
         hasIva: ivaDesglose,
         ivaRate: 15,
         items: cart.map(i => ({
           productId: i.product.id,
+          sku: i.product.sku,
+          name: i.product.name,
+          price: i.product.price,
+          hasIva: i.product.hasIva,
           quantity: i.quantity
         })),
         user: {
@@ -397,340 +403,110 @@ export default function App() {
     );
   }
 
+  // Helper for cart row SKU input
+  const [activeRow, setActiveRow] = useState<number | null>(null);
+  const [skuSearch, setSkuSearch] = useState('');
+
+  const handleAddRow = () => {
+    // We add an empty item, but cart is typed as {product: Product, quantity: number}.
+    // For the UI to work, we might need a placeholder or just rely on a separate 'cartRows' state.
+    // Let's keep it simple: cart remains only valid products. 
+    // We will render the cart, plus one empty row at the bottom for new entries.
+  };
+
+  const handleSkuSearch = (sku: string, index: number) => {
+    setSkuSearch(sku);
+    setActiveRow(index);
+    setSearchQuery(sku); // Reuse existing search logic
+  };
+
+  const handleSelectProduct = (product: Product, index: number) => {
+    // If it's a new row (index === cart.length)
+    if (index === cart.length) {
+      addToCart(product);
+    } else {
+      // Replace product in existing row? Normally you just update qty.
+      // We will just add it if they type in the empty row.
+    }
+    setActiveRow(null);
+    setSkuSearch('');
+    setSearchQuery('');
+  };
+
   // POS Dashboard layout
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', width: '100%' }}>
-      
-      {/* Top Header */}
-      <header className="billing-header" style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        padding: '1rem 2rem',
-        background: 'var(--panel)',
-        borderBottom: '1px solid var(--border)',
-        boxShadow: '0 2px 8px rgba(0,0,0,0.04)',
-        position: 'sticky',
-        top: 0,
-        zIndex: 100
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <img src="/faura.svg" alt="Aura Logo" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
-          <div>
-            <strong style={{ fontSize: '16px', color: 'var(--text-primary)', display: 'block' }}>AURA BILLING CONSOLE</strong>
-            <span style={{ fontSize: '11px', color: 'var(--text-secondary)' }}>
-              Establecimiento: <strong>{user.establishmentCode}</strong> | Punto Emisión: <strong>{user.emissionPoint}</strong> | SRI: {user.sriSimulate ? <span style={{ color: 'var(--accent)' }}>Simulado</span> : <span style={{ color: 'var(--success)' }}>Real</span>}
-            </span>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-          <div style={{ textAlign: 'right', fontSize: '12px' }}>
-            <span style={{ color: 'var(--text-secondary)', display: 'block' }}>Empresa: <strong>{user.name}</strong></span>
-            <span style={{ color: 'var(--text-muted)' }}>RUC: {user.ruc}</span>
-          </div>
-          <button className="btn" onClick={handleLogout} style={{ padding: '6px 12px', fontSize: '12px' }}>
-            Cerrar Sesión
-          </button>
-        </div>
-      </header>
-
-      {/* Main Container */}
-      <main className="billing-main" style={{
-        display: 'grid',
-        gridTemplateColumns: '1.2fr 0.8fr',
-        gap: '2rem',
-        padding: '2rem',
-        flexGrow: 1,
-        maxWidth: '1600px',
-        width: '100%',
-        margin: '0 auto'
-      }}>
+    <div className="billing-app-container">
+      <div className="billing-app fade-in">
         
-        {/* Left Side: Catalog & Invoices */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-          
-          {/* Catalog Section */}
-          <section className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
-              <h3 style={{ color: 'var(--text-primary)', fontSize: '16px', fontWeight: 'bold' }}>🛒 Catálogo de Venta</h3>
-              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                
-                {/* Search */}
-                <input 
-                  type="text" 
-                  placeholder="Buscar SKU o nombre..." 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{
-                    background: '#ffffff',
-                    border: '1px solid var(--border)',
-                    padding: '6px 12px',
-                    borderRadius: '6px',
-                    color: 'var(--text-primary)',
-                    fontSize: '13px',
-                    outline: 'none'
-                  }}
-                />
-
-                {/* Category filter */}
-                <select 
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  style={{
-                    background: '#ffffff',
-                    border: '1px solid var(--border)',
-                    padding: '6px 12px',
-                    borderRadius: '6px',
-                    color: 'var(--text-primary)',
-                    fontSize: '13px',
-                    outline: 'none'
-                  }}
-                >
-                  <option value="all">Todas las Categorías</option>
-                  {categories.map(c => (
-                    <option key={c.id} value={c.id} style={{ color: '#000' }}>{c.name}</option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Catalog Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', maxHeight: '350px', overflowY: 'auto', paddingRight: '4px' }}>
-              {filteredProducts.length > 0 ? (
-                filteredProducts.map(p => (
-                  <div key={p.id} style={{
-                    background: '#ffffff',
-                    border: '1px solid var(--border)',
-                    borderRadius: '8px',
-                    padding: '12px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                    transition: 'border-color 0.2s',
-                  }}
-                  className="product-card"
-                  >
-                    <div>
-                      <span style={{ fontSize: '10px', color: 'var(--accent)', fontFamily: 'monospace', display: 'block' }}>SKU: {p.sku}</span>
-                      <strong style={{ display: 'block', fontSize: '13px', color: 'var(--text-primary)', marginTop: '4px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={p.name}>
-                        {p.name}
-                      </strong>
-                      <span style={{ display: 'block', fontSize: '11px', color: 'var(--text-secondary)', marginTop: '4px' }}>
-                        Stock Físico: <strong style={{ color: p.stock > 0 ? 'var(--success)' : 'var(--error)' }}>{p.stock}</strong>
-                      </span>
-                    </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: '14px', fontWeight: 'bold', color: 'var(--accent-secondary)' }}>
-                        ${p.price.toFixed(2)}
-                      </span>
-                      <button 
-                        className="btn btn-cyan" 
-                        onClick={() => addToCart(p)}
-                        style={{ padding: '4px 8px', fontSize: '11px', borderRadius: '4px' }}
-                        disabled={p.stock <= 0}
-                      >
-                        + Agregar
-                      </button>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div style={{ gridColumn: '1 / -1', textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
-                  No se encontraron productos en el catálogo.
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* Invoices History list panel */}
-          <div className="glass-panel animate-slideup" style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column', gap: '1rem', minHeight: '300px' }}>
-            <h3 style={{ color: 'var(--text-primary)', fontSize: '16px', fontWeight: 'bold' }}>📋 Facturas Recientes</h3>
-
-            <div style={{ flex: 1, overflow: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12.5px', textAlign: 'left' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
-                    <th style={{ padding: '8px' }}>Fecha</th>
-                    <th style={{ padding: '8px' }}>Cliente</th>
-                    <th style={{ padding: '8px' }}>Valor</th>
-                    <th style={{ padding: '8px' }}>Estado SRI</th>
-                    <th style={{ padding: '8px', textAlign: 'right' }}>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {invoices.length > 0 ? (
-                    invoices.map(inv => (
-                      <tr key={inv.id} style={{ borderBottom: '1px solid var(--border)' }}>
-                        <td style={{ padding: '8px', whiteSpace: 'nowrap' }}>{new Date(inv.createdAt).toLocaleString()}</td>
-                        <td style={{ padding: '8px' }}><strong>{inv.clientName}</strong></td>
-                        <td style={{ padding: '8px', fontWeight: 'bold', color: 'var(--accent-secondary)' }}>${inv.amount.toFixed(2)}</td>
-                        <td style={{ padding: '8px' }}>
-                          <span style={{
-                            padding: '2px 8px',
-                            borderRadius: '12px',
-                            fontSize: '10px',
-                            fontWeight: 'bold',
-                            background: inv.status === 'AUTORIZADO' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)',
-                            color: inv.status === 'AUTORIZADO' ? 'var(--success)' : '#fbbf24',
-                            border: `1px solid ${inv.status === 'AUTORIZADO' ? 'rgba(16, 185, 129, 0.3)' : 'rgba(245, 158, 11, 0.3)'}`
-                          }}>
-                            {inv.status}
-                          </span>
-                        </td>
-                        <td style={{ padding: '8px', textAlign: 'right', display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
-                          <button 
-                            className="btn" 
-                            onClick={() => downloadXml(inv.id)}
-                            style={{ padding: '3px 8px', fontSize: '11px', borderRadius: '4px' }}
-                            title="Descargar XML firmado oficial"
-                          >
-                            💾 XML
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td colSpan={5} style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2rem' }}>
-                        No se han emitido facturas recientemente.
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
+        {/* Toolbar */}
+        <div className="toolbar">
+          <button className="btn warning">🔍 Buscar</button>
+          <button className="btn primary" onClick={handleEmitInvoice} disabled={actionLoading}>
+            {actionLoading ? 'Procesando...' : '💾 Guardar / Emitir'}
+          </button>
+          <button className="btn" onClick={clearCart}>➕ Nuevo</button>
+          <button className="btn">✏️ Modificar</button>
+          <button className="btn danger" onClick={clearCart}>❌ Cancelar</button>
+          <button className="btn">🖨️ Imprimir</button>
+          <button className="btn" onClick={handleLogout} style={{ marginLeft: 'auto' }}>Cerrar Sesión</button>
         </div>
 
-        {/* Right Column: POS Cart, Totals & Billing parameters */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          
-          <div className="glass-panel animate-slideup" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ color: 'var(--text-primary)', fontSize: '16px', fontWeight: 'bold', margin: 0 }}>🧾 Checkout & Detalle de Venta</h3>
-              {cart.length > 0 && (
-                <button
-                  type="button"
-                  onClick={clearCart}
-                  style={{
-                    background: 'transparent',
-                    border: '1px solid var(--error)',
-                    color: 'var(--error)',
-                    borderRadius: '6px',
-                    padding: '4px 8px',
-                    fontSize: '11px',
-                    cursor: 'pointer',
-                    fontWeight: '600',
-                    transition: 'all 0.2s'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'var(--error)';
-                    e.currentTarget.style.color = '#ffffff';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'transparent';
-                    e.currentTarget.style.color = 'var(--error)';
-                  }}
-                >
-                  ✕ Vaciar
-                </button>
-              )}
-            </div>
+        {/* Tabs */}
+        <div className="tabs">
+          <div className="tab active">Facturación</div>
+          <div className="tab">Mantenimiento</div>
+        </div>
 
-            {/* Cart items list */}
-            <div style={{ background: 'rgba(0,0,0,0.03)', border: '1px solid var(--border)', borderRadius: '8px', padding: '10px', maxHeight: '200px', overflowY: 'auto' }}>
-              {cart.length > 0 ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {cart.map(item => (
-                    <div key={item.product.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12.5px' }}>
-                      <div style={{ flex: 1, minWidth: 0, paddingRight: '8px' }}>
-                        <span style={{ display: 'block', color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.product.name}</span>
-                        <span style={{ fontSize: '10px', color: 'var(--text-secondary)' }}>P. Unit: ${item.product.price.toFixed(2)}</span>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <input 
-                          type="number" 
-                          value={item.quantity}
-                          min="0"
-                          max={item.product.stock}
-                          onChange={(e) => updateCartQty(item.product.id, Number(e.target.value))}
-                          style={{
-                            width: '50px',
-                            background: '#ffffff',
-                            border: '1px solid var(--border)',
-                            color: 'var(--text-primary)',
-                            textAlign: 'center',
-                            borderRadius: '4px',
-                            padding: '2px 4px',
-                            outline: 'none',
-                            fontSize: '12px'
-                          }}
-                        />
-                        <strong style={{ color: 'var(--text-primary)', width: '60px', textAlign: 'right' }}>
-                          ${(item.product.price * item.quantity).toFixed(2)}
-                        </strong>
-                        <button 
-                          type="button"
-                          onClick={() => removeFromCart(item.product.id)}
-                          style={{
-                            background: 'transparent',
-                            border: 'none',
-                            color: 'var(--error)',
-                            cursor: 'pointer',
-                            fontSize: '14px',
-                            padding: '2px 4px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            borderRadius: '4px',
-                            transition: 'background 0.2s'
-                          }}
-                          onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(176, 0, 32, 0.1)'}
-                          onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
-                          title="Eliminar ítem del pedido"
-                        >
-                          🗑️
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '1.5rem', fontSize: '13px' }}>
-                  El carrito está vacío. Agregue productos.
-                </div>
-              )}
-            </div>
+        <div className="content">
+          {user.sriSimulate && (
+            <div className="mode-banner">MODO DE AUTORIZACIÓN : PRUEBAS</div>
+          )}
 
-            {/* Customer form */}
-            <form onSubmit={handleEmitInvoice} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div className="top-section">
+            {/* Form Panel */}
+            <div className="form-panel">
               <div className="form-group">
-                <label>RUC o Cédula Cliente (Obligatorio):</label>
+                <label>Emisión</label>
+                <input type="date" defaultValue={new Date().toISOString().split('T')[0]} readOnly />
+              </div>
+              <div className="form-group">
+                <label>Facturador</label>
+                <select><option>{user.name}</option></select>
+              </div>
+              <div className="form-group checkbox-group" style={{ gridRow: 'span 2' }}>
+                <label className="checkbox-label">
+                  <input type="checkbox" checked={ivaDesglose} onChange={(e) => setIvaDesglose(e.target.checked)} /> 
+                  Desglosar IVA 15%
+                </label>
+                <label className="checkbox-label">
+                  <input type="checkbox" defaultChecked /> Contabilizado
+                </label>
+              </div>
+              
+              <div className="form-group">
+                <label>RUC / Cédula Cliente</label>
                 <input 
                   type="text" 
                   required 
-                  placeholder="Ej. 1792134568001 o 9999999999999" 
+                  placeholder="Ej. 1792134568001" 
                   value={clientRuc}
                   onChange={(e) => setClientRuc(e.target.value)}
                 />
               </div>
 
               <div className="form-group">
-                <label>Nombre del Cliente (Obligatorio):</label>
+                <label>Nombre Cliente</label>
                 <input 
                   type="text" 
                   required 
-                  placeholder="Ej. Consumidor Final o Juan Pérez" 
+                  placeholder="Consumidor Final" 
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
                 />
               </div>
 
-              <div className="form-group">
-                <label>Correo Electrónico:</label>
+              <div className="form-group col-span-2">
+                <label>Correo Electrónico</label>
                 <input 
                   type="email" 
                   placeholder="ejemplo@correo.com" 
@@ -739,51 +515,156 @@ export default function App() {
                 />
               </div>
 
-              {/* Tax configuration checkbox */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', margin: '5px 0' }}>
-                <input 
-                  type="checkbox" 
-                  id="ivaDesglose" 
-                  checked={ivaDesglose} 
-                  onChange={(e) => setIvaDesglose(e.target.checked)} 
-                  style={{ width: '16px', height: '16px', cursor: 'pointer' }}
-                />
-                <label htmlFor="ivaDesglose" style={{ color: 'var(--text-primary)', cursor: 'pointer' }}>
-                  Desglosar 15% de IVA (solo productos gravados)
-                </label>
-              </div>
-
-              {/* Summary calculations */}
-              <div style={{ borderTop: '1px solid var(--border)', paddingTop: '10px', marginTop: '10px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '13.5px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
-                  <span>Subtotal:</span>
-                  <span>${calculateCartSubtotal().toFixed(2)}</span>
+              <div className="form-row-multi">
+                <div className="form-group">
+                  <label>Establecimiento</label>
+                  <input type="text" value={user.establishmentCode} readOnly />
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)' }}>
-                  <span>IVA Desglosado:</span>
-                  <span>${calculateCartIva().toFixed(2)}</span>
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-primary)', fontSize: '16px', fontWeight: 'bold', borderTop: '1px dashed var(--border)', paddingTop: '6px', marginTop: '4px' }}>
-                  <span>Total Factura:</span>
-                  <span style={{ color: 'var(--accent)' }}>${calculateCartTotal().toFixed(2)}</span>
+                <div className="form-group">
+                  <label>Punto Emisión</label>
+                  <input type="text" value={user.emissionPoint} readOnly />
                 </div>
               </div>
+            </div>
 
-              <button 
-                type="submit" 
-                className="btn btn-cyan" 
-                style={{ width: '100%', padding: '12px', fontSize: '14px', marginTop: '12px', display: 'flex', justifyContent: 'center', gap: '10px' }}
-                disabled={actionLoading || cart.length === 0}
-              >
-                {actionLoading ? 'Procesando Transmisión...' : '🚀 Firmar y Transmitir al SRI'}
-              </button>
-            </form>
+            {/* Totals Panel */}
+            <div className="totals-panel">
+              <div className="total-display">
+                <span>Total a Pagar</span>
+                <div className="amount">${calculateCartTotal().toFixed(2)}</div>
+              </div>
+              
+              <div className="totals-grid">
+                <div>
+                  <div className="totals-row"><span>Sub Total No Obj.</span> <span>0.00</span></div>
+                  <div className="totals-row"><span>Sub Total Exento</span> <span>0.00</span></div>
+                  <div className="totals-row"><span>Total ICE</span> <span>0.00</span></div>
+                  <div className="totals-row"><span>Total IVA 15%</span> <span>${calculateCartIva().toFixed(2)}</span></div>
+                  <div className="totals-row"><span>Propina</span> <span>0.00</span></div>
+                </div>
+                <div>
+                  <div className="totals-row"><span>Sub Total</span> <span>${calculateCartSubtotal().toFixed(2)}</span></div>
+                  <div className="totals-row"><span>Descuento %</span> <span>0.00</span></div>
+                  <div className="totals-row"><span>Descuento $</span> <span>0.00</span></div>
+                  <div className="totals-row highlight"><span>Total General</span> <span>${calculateCartTotal().toFixed(2)}</span></div>
+                </div>
+              </div>
+            </div>
           </div>
 
+          {/* Actions Bar */}
+          <div className="actions-bar">
+            <button className="btn orange">ℹ️ Información</button>
+            <button className="btn orange">📦 Existencias</button>
+            <button className="btn teal">📑 Series</button>
+            <button className="btn teal">🏷️ Lotes</button>
+          </div>
+
+          {/* Data Grid */}
+          <div className="grid-container">
+            <table>
+              <thead>
+                <tr>
+                  <th style={{ width: '150px' }}>Código SKU</th>
+                  <th>Descripción del Producto</th>
+                  <th style={{ width: '100px' }}>Cantidad</th>
+                  <th style={{ width: '120px' }}>P. Unitario</th>
+                  <th style={{ width: '100px' }}>Desc. %</th>
+                  <th style={{ width: '100px' }}>IVA</th>
+                  <th style={{ width: '120px', textAlign: 'right' }}>Total</th>
+                  <th style={{ width: '50px' }}></th>
+                </tr>
+              </thead>
+              <tbody>
+                {/* Existing Cart Items */}
+                {cart.map((item, idx) => (
+                  <tr key={item.product.id}>
+                    <td>
+                      <input type="text" className="td-input" value={item.product.sku} readOnly />
+                    </td>
+                    <td>
+                      <input type="text" className="td-input" value={item.product.name} readOnly />
+                    </td>
+                    <td>
+                      <input 
+                        type="number" 
+                        className="td-input number" 
+                        value={item.quantity} 
+                        min="1"
+                        max={item.product.stock}
+                        onChange={(e) => updateCartQty(item.product.id, Number(e.target.value))}
+                      />
+                    </td>
+                    <td>
+                      <input type="text" className="td-input number" value={item.product.price.toFixed(2)} readOnly />
+                    </td>
+                    <td>
+                      <input type="text" className="td-input number" defaultValue="0.00" readOnly />
+                    </td>
+                    <td>
+                      <input type="text" className="td-input number" value={ivaDesglose && item.product.hasIva ? '15%' : '0%'} readOnly />
+                    </td>
+                    <td>
+                      <input type="text" className="td-input number" value={(item.product.price * item.quantity).toFixed(2)} readOnly />
+                    </td>
+                    <td style={{ textAlign: 'center' }}>
+                      <button 
+                        type="button"
+                        onClick={() => removeFromCart(item.product.id)}
+                        style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '16px' }}
+                      >
+                        🗑️
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+                
+                {/* Empty Row for adding new items via Search */}
+                <tr style={{ position: 'relative' }}>
+                  <td>
+                    <input 
+                      type="text" 
+                      className="td-input" 
+                      placeholder="Buscar SKU..." 
+                      value={activeRow === cart.length ? skuSearch : ''}
+                      onChange={(e) => handleSkuSearch(e.target.value, cart.length)}
+                      onFocus={() => handleSkuSearch('', cart.length)}
+                    />
+                    {activeRow === cart.length && filteredProducts.length > 0 && (
+                      <div className="suggestions-dropdown">
+                        {filteredProducts.slice(0, 5).map(p => (
+                          <div 
+                            key={p.id} 
+                            className="suggestion-item"
+                            onClick={() => handleSelectProduct(p, cart.length)}
+                          >
+                            <strong>{p.sku}</strong> - {p.name} <span style={{color: 'var(--success)'}}>(${p.price.toFixed(2)})</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </td>
+                  <td><input type="text" className="td-input" placeholder="Seleccione un producto..." readOnly /></td>
+                  <td><input type="number" className="td-input number" placeholder="0" readOnly /></td>
+                  <td><input type="text" className="td-input number" placeholder="0.00" readOnly /></td>
+                  <td><input type="text" className="td-input number" placeholder="0.00" readOnly /></td>
+                  <td><input type="text" className="td-input number" placeholder="0.00" readOnly /></td>
+                  <td><input type="text" className="td-input number" placeholder="0.00" readOnly /></td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
 
-      </main>
+        {/* Footer */}
+        <div className="footer">
+          <span><strong>Auditoría:</strong> Sistema</span>
+          <span><strong>Creación:</strong> {new Date().toLocaleDateString()}</span>
+          <span><strong>RUC Emisor:</strong> {user.ruc}</span>
+        </div>
 
+      </div>
     </div>
   );
 }
