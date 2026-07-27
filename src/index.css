@@ -1,13 +1,13 @@
 :root {
   --bg: #F8F9FA;
   --panel: #FFFFFF;
-  --border: rgba(0, 0, 0, 0.1);
+  --border: rgb(0, 0, 0);
   --accent: #6200EE;
-  --accent-glow: rgba(98, 0, 238, 0.15);
+  --accent-glow: rgb(98, 0, 238);
   --accent-secondary: #018786;
   --text-primary: #000000;
-  --text-secondary: #444444;
-  --text-muted: #777777;
+  --text-secondary: #000000;
+  --text-muted: #000000;
   --success: #018786;
   --error: #B00020;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -21,8 +21,8 @@
 
 body {
   background: var(--bg);
-  background-image: radial-gradient(circle at top right, rgba(98, 0, 238, 0.05), transparent 40%),
-                    radial-gradient(circle at bottom left, rgba(3, 218, 198, 0.05), transparent 40%);
+  background-image: radial-gradient(circle at top right, rgb(98, 0, 238), transparent 40%),
+                    radial-gradient(circle at bottom left, rgb(3, 218, 198), transparent 40%);
   color: var(--text-primary);
   font-family: var(--font-sans);
   min-height: 100vh;
@@ -33,12 +33,12 @@ body {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 20px 0 rgb(0, 0, 0);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .glass-panel:hover {
-  border-color: rgba(98, 0, 238, 0.2);
+  border-color: rgb(98, 0, 238);
 }
 
 /* Scrollbars */
@@ -50,11 +50,11 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.1);
+  background: rgb(0, 0, 0);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgb(0, 0, 0);
 }
 
 /* Buttons */
@@ -75,7 +75,7 @@ body {
 
 .btn:hover:not(:disabled) {
   background: #f3f4f6;
-  border-color: rgba(0, 0, 0, 0.2);
+  border-color: rgb(0, 0, 0);
 }
 
 .btn-cyan {
@@ -91,7 +91,7 @@ body {
 }
 
 .btn:disabled, .btn-cyan:disabled {
-  opacity: 0.5;
+  
   cursor: not-allowed;
 }
 
@@ -124,13 +124,13 @@ body {
 
 .form-group input:focus, .form-group select:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 8px rgba(98, 0, 238, 0.15);
+  box-shadow: 0 0 8px rgb(98, 0, 238);
 }
 
 /* Animations */
 @keyframes slideup {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {  transform: translateY(20px); }
+  to {  transform: translateY(0); }
 }
 
 .animate-slideup {

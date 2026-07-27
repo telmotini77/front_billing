@@ -385,7 +385,7 @@ export default function App() {
             </div>
 
             {authError && (
-              <div style={{ background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', padding: '10px', borderRadius: '6px', color: '#f87171', fontSize: '12.5px', marginBottom: '15px' }}>
+              <div style={{ background: 'rgb(239, 68, 68)', border: '1px solid rgb(239, 68, 68)', padding: '10px', borderRadius: '6px', color: '#f87171', fontSize: '12.5px', marginBottom: '15px' }}>
                 {authError}
               </div>
             )}
