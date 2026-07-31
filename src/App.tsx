@@ -356,8 +356,8 @@ export default function App() {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh', padding: '1rem' }}>
         <div className="glass-panel animate-slideup" style={{ width: '100%', maxWidth: '420px', padding: '2.5rem 2rem', position: 'relative' }}>
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-            <h2 style={{ fontSize: '1.8rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>Portal de Facturación</h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '13px', marginTop: '6px' }}>
+            <h2 style={{ fontSize: '1.6125rem', fontWeight: 'bold', color: 'var(--text-primary)' }}>Portal de Facturación</h2>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '10px', marginTop: '6px' }}>
               Microservicio de Emisión y Control SRI
             </p>
           </div>
@@ -385,7 +385,7 @@ export default function App() {
             </div>
 
             {authError && (
-              <div style={{ background: 'rgb(239, 68, 68)', border: '1px solid rgb(239, 68, 68)', padding: '10px', borderRadius: '6px', color: '#f87171', fontSize: '12.5px', marginBottom: '15px' }}>
+              <div style={{ background: 'rgb(239, 68, 68)', border: '1px solid rgb(239, 68, 68)', padding: '10px', borderRadius: '6px', color: '#f87171', fontSize: '9.5px', marginBottom: '15px' }}>
                 {authError}
               </div>
             )}
@@ -395,7 +395,7 @@ export default function App() {
             </button>
           </form>
 
-          <footer style={{ marginTop: '2rem', textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)' }}>
+          <footer style={{ marginTop: '2rem', textAlign: 'center', fontSize: '8px', color: 'var(--text-muted)' }}>
             AuraContable Facturación Microservice Frontend &copy; 2026
           </footer>
         </div>
@@ -611,7 +611,7 @@ export default function App() {
                       <button 
                         type="button"
                         onClick={() => removeFromCart(item.product.id)}
-                        style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '16px' }}
+                        style={{ background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '13px' }}
                       >
                         🗑️
                       </button>

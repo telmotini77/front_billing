@@ -69,7 +69,7 @@ body {
   background: rgb(255, 255, 255);
   color: var(--text-main);
   font-weight: 500;
-  font-size: 13px;
+  font-size: 10px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -116,7 +116,7 @@ body {
 }
 .tab {
   padding: 12px 24px;
-  font-size: 13px;
+  font-size: 10px;
   font-weight: 600;
   color: var(--text-muted);
   cursor: pointer;
@@ -158,7 +158,7 @@ body {
 .form-group.col-span-2 { grid-column: span 2; }
 
 .form-group label {
-  font-size: 11px;
+  font-size: 8px;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -171,7 +171,7 @@ body {
   border-radius: 8px;
   padding: 10px 12px;
   color: var(--text-main);
-  font-size: 13px;
+  font-size: 10px;
   outline: none;
   transition: all 0.2s;
 }
@@ -199,7 +199,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 10px;
   color: var(--text-muted);
   cursor: pointer;
 }
@@ -236,7 +236,7 @@ body {
 .total-display span {
   display: block;
   color: var(--primary);
-  font-size: 12px;
+  font-size: 9px;
   text-transform: uppercase;
   letter-spacing: 1.5px;
   font-weight: 600;
@@ -245,7 +245,7 @@ body {
 
 .total-display .amount {
   font-family: monospace;
-  font-size: 48px;
+  font-size: 45px;
   font-weight: 700;
   color: #fff;
   text-shadow: 0 0 25px var(--primary-glow);
@@ -257,7 +257,7 @@ body {
   grid-template-columns: 1fr 1fr;
   column-gap: 20px;
   row-gap: 8px;
-  font-size: 12px;
+  font-size: 9px;
   color: var(--text-muted);
 }
 
@@ -280,7 +280,7 @@ body {
   color: var(--danger);
   font-weight: 800;
   letter-spacing: 3px;
-  font-size: 13px;
+  font-size: 10px;
   margin-bottom: 20px;
   text-shadow: 0 0 15px rgb(239, 68, 68);
   animation: pulse 2s infinite;
@@ -301,7 +301,7 @@ body {
 }
 
 .actions-bar .btn {
-  font-size: 11px;
+  font-size: 8px;
   padding: 6px 14px;
   border-radius: 20px;
   background: rgb(0, 0, 0);
@@ -331,7 +331,7 @@ table {
 th {
   background: rgb(255, 255, 255);
   padding: 14px 16px;
-  font-size: 11px;
+  font-size: 8px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   color: var(--text-muted);
@@ -342,7 +342,7 @@ th {
 
 td {
   padding: 8px 16px;
-  font-size: 13px;
+  font-size: 10px;
   border-bottom: 1px solid rgb(255, 255, 255);
 }
 
@@ -353,7 +353,7 @@ tr:hover { background: rgb(255, 255, 255); }
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-main);
-  font-size: 13px;
+  font-size: 10px;
   width: 100%;
   padding: 6px 8px;
   outline: none;
@@ -379,7 +379,7 @@ tr:hover { background: rgb(255, 255, 255); }
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 9px;
   color: var(--text-muted);
 }
 
@@ -403,7 +403,7 @@ tr:hover { background: rgb(255, 255, 255); }
   padding: 8px 12px;
   cursor: pointer;
   border-bottom: 1px solid rgb(255, 255, 255);
-  font-size: 13px;
+  font-size: 10px;
   color: #fff;
 }
 

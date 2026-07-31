@@ -66,7 +66,7 @@ body {
   border-radius: 8px;
   cursor: pointer;
   font-weight: 500;
-  font-size: 14px;
+  font-size: 11px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -104,7 +104,7 @@ body {
 }
 
 .form-group label {
-  font-size: 12px;
+  font-size: 9px;
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -117,7 +117,7 @@ body {
   padding: 10px 14px;
   border-radius: 8px;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 11px;
   outline: none;
   transition: all 0.2s ease;
 }
